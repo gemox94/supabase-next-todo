@@ -9,6 +9,8 @@ import { Input } from "@repo/ui/input";
 import { Label } from "@repo/ui/label";
 import { Separator } from "@repo/ui/separator";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@repo/ui/card";
+import { createClient } from "@repo/lib/supabase/client";
+import { useRouter } from "next/navigation";
 
 const signUpSchema = z.object({
   email: z.email("Invalid email address").min(1, "Email is required"),
@@ -21,6 +23,8 @@ const signUpSchema = z.object({
 type SignUpFormData = z.infer<typeof signUpSchema>;
 
 export default function LoginPage() {
+  const router = useRouter();
+
   const {
     register,
     handleSubmit,
@@ -30,8 +34,20 @@ export default function LoginPage() {
   });
 
   const onSubmit = async (data: SignUpFormData) => {
-    console.log("Form data:", data);
-    // API call will be implemented later
+    try {
+      const { email, password } = data;
+
+      const supabase = createClient();
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (error) throw error;
+      // Update this route to redirect to an authenticated route. The user already has an active session.
+      router.push("/");
+    } catch (error: unknown) {
+      console.error(error instanceof Error ? error.message : "An error occurred");
+    }
   };
 
   return (
